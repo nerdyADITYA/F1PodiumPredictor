@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Race Prediction Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .f1-red { background-color: #E10600; }
+        .f1-dark { background-color: #15151E; }
+        .f1-red-text { color: #E10600; }
+        .f1-gradient { background: linear-gradient(135deg, #1f2937 0%, #111827 50%, #15151E 100%); }
+        .f1-red-gradient { background: linear-gradient(90deg, #E10600 0%, #dc2626 100%); }
+    </style>
+</head>
+<body class="f1-gradient min-h-screen text-white">
+    <!-- Header -->
+    <div class="f1-red shadow-2xl">
+        <div class="container mx-auto px-6 py-6">
+            <h1 class="text-4xl font-bold text-center text-white flex items-center justify-center gap-3">
+                🏎️ F1 Race Prediction Dashboard
+            </h1>
+            <p class="text-center text-red-100 mt-2 text-lg">Predict podium positions with AI-powered analysis</p>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Main Form Card -->
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 mb-8 border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 f1-red-text flex items-center gap-2">
+                🏁 Race Prediction Form
+            </h2>
+            
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                <div>
+                    <label for="race_name" class="block text-sm font-semibold text-gray-300">Race Name</label>
+                    <select name="race_name" id="race_name" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white" onchange="this.form.submit()">
+                        {% for race in race_names %}
+                            <option value="{{ race }}" {% if race == selected_race %}selected{% endif %}>{{ race }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Driver Name -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Driver Name</label>
+                    <input type="text" name="driver_name" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="Enter driver name">
+                </div>
+
+                <!-- Qualifying Position -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Qualifying Position</label>
+                    <input type="number" name="quali" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="1-20">
+                </div>
+
+                <!-- Fastest Lap Time -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Fastest Lap Time</label>
+                    <input type="text" name="fastest_lap" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="1:23.456">
+                </div>
+
+                <!-- Average Lap Time -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Average Lap Time</label>
+                    <input type="text" name="avg_lap" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="1:25.123">
+                </div>
+
+                <!-- Pit Stops -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Pit Stops</label>
+                    <input type="number" name="pit_stops" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="1-5">
+                </div>
+
+                <!-- Tyre Stints -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Tyre Stints</label>
+                    <input type="text" name="tyre_stints" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="Soft-Medium-Hard">
+                </div>
+
+                <!-- Temperature -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Temperature (°C)</label>
+                    <input type="number" name="temp" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="25">
+                </div>
+
+                <!-- Rainfall -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-300">Rainfall (mm)</label>
+                    <input type="number" name="rain" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent transition duration-200" placeholder="0">
+                </div>
+
+                <!-- DNF Checkbox -->
+                <div class="flex items-center space-x-3 pt-6">
+                    <input type="checkbox" name="dnf" class="w-5 h-5 text-red-600 bg-gray-700 border-gray-600 rounded focus:ring-red-600 focus:ring-2">
+                    <label class="text-sm font-semibold text-gray-300">Did Not Finish (DNF)</label>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4">
+                    <button type="submit" class="f1-red-gradient w-full text-white font-bold py-4 px-8 rounded-lg transition duration-300 transform hover:scale-105 shadow-lg">
+                        🏆 Predict Podium Position
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Individual Prediction Results -->
+        {% if driver_name %}
+        <div class="bg-gradient-to-r from-gray-800 to-gray-700 rounded-2xl shadow-2xl p-8 mb-8 border border-gray-600">
+            <h2 class="text-3xl font-bold mb-6 text-center f1-red-text">🏁 Prediction Results</h2>
+            
+            <div class="bg-gray-900 rounded-xl p-6 border border-gray-600">
+                <h3 class="text-2xl font-semibold mb-4 text-center text-white">{{ driver_name }}</h3>
+                
+                <div class="grid md:grid-cols-3 gap-6 text-center">
+                    <div class="bg-gradient-to-b from-yellow-500 to-yellow-600 rounded-lg p-4 text-gray-900">
+                        <h4 class="font-bold text-lg">Podium Prediction</h4>
+                        <p class="text-2xl font-bold">{{ pred_podium }}</p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-b from-blue-500 to-blue-600 rounded-lg p-4 text-white">
+                        <h4 class="font-bold text-lg">Final Position</h4>
+                        <p class="text-2xl font-bold">{{ pred_position }}</p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-b from-green-500 to-green-600 rounded-lg p-4 text-white">
+                        <h4 class="font-bold text-lg">Podium Probability</h4>
+                        <p class="text-2xl font-bold">{{ podium_probability|floatformat:2 }}%</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-lg font-semibold text-gray-300">{{ position_text }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Full Race Predictions Table -->
+        {% if race_predictions %}
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 mb-8 border border-gray-700">
+            <h2 class="text-2xl font-bold mb-6 f1-red-text flex items-center gap-2">
+                🏁 Full Race Predictions - {{ selected_race }}
+            </h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="f1-red text-white">
+                            <th class="px-4 py-4 font-semibold">Driver</th>
+                            <th class="px-4 py-4 font-semibold">Quali</th>
+                            <th class="px-4 py-4 font-semibold">Avg Lap</th>
+                            <th class="px-4 py-4 font-semibold">Fastest Lap</th>
+                            <th class="px-4 py-4 font-semibold">Predicted Position</th>
+                            <th class="px-4 py-4 font-semibold">Podium</th>
+                            <th class="px-4 py-4 font-semibold">Podium %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in race_predictions %}
+                        <tr class="border-b border-gray-600 hover:bg-gray-700 transition duration-200">
+                            <td class="px-4 py-4 font-semibold text-white">{{ r.driver_name }}</td>
+                            <td class="px-4 py-4 text-gray-300">P{{ r.quali }}</td>
+                            <td class="px-4 py-4 text-gray-300 text-sm">{{ r.avg_lap }}</td>
+                            <td class="px-4 py-4 text-gray-300 text-sm">{{ r.fastest_lap }}</td>
+                            <td class="px-4 py-4">
+                                <span class="px-3 py-1 rounded-full text-sm font-bold
+                                    {% if r.predicted_position <= 3 %}bg-yellow-500 text-gray-900
+                                    {% elif r.predicted_position <= 10 %}bg-green-500 text-white
+                                    {% else %}bg-gray-500 text-white{% endif %}">
+                                    P{{ r.predicted_position }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <span class="px-2 py-1 rounded text-xs font-bold
+                                    {% if r.podium == 'Yes' %}bg-yellow-400 text-gray-900
+                                    {% else %}bg-gray-600 text-gray-300{% endif %}">
+                                    {{ r.podium }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-sm font-semibold text-gray-300">{{ r.podium_probability }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Model Accuracy -->
+        {% if model_accuracy %}
+        <div class="bg-gradient-to-r from-green-800 to-green-700 rounded-2xl shadow-2xl p-6 text-center border border-green-600">
+            <h3 class="text-xl font-bold text-white mb-2">🎯 Model Accuracy</h3>
+            <p class="text-3xl font-bold text-green-200">{{ model_accuracy|floatformat:2 }}%</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-700 mt-12">
+        <div class="container mx-auto px-6 py-6 text-center text-gray-400">
+            <p>🏎️ F1 Race Prediction Dashboard - Powered by Machine Learning</p>
+        </div>
+    </footer>
+</body>
+</html>
